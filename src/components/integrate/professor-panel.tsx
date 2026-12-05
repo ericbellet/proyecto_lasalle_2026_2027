@@ -137,6 +137,39 @@ export function ProfessorPanel({ mockMode }: { mockMode: boolean }) {
     }
   }
 
+
+  async function fetchPredictions(student: RosterRow) {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/admin/fetch-student/${encodeURIComponent(student.id)}`, {
+        method: "POST",
+        headers: tokenHeader(token),
+        // Let the server create the current cycle before storing this student's picks.
+        body: JSON.stringify({}),
+      });
+      if (!response.ok) {
+        setError(await readError(response));
+        return;
+      }
+      const body = (await response.json()) as {
+        ok: boolean;
+        result: { predictionsStored: number; storeError: string | null; error: string | null };
+      };
+      await loadRoster();
+      if (!body.ok) {
+        setError(body.result.storeError ?? body.result.error ?? "Predictions could not be stored.");
+        return;
+      }
+      setMessage(`Stored ${body.result.predictionsStored} predictions for ${student.name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const inputClass =
     "mt-1 w-full rounded-md border border-border bg-bg px-3 py-2 font-mono text-xs text-fg outline-none focus:border-accent";
 
@@ -239,6 +272,16 @@ export function ProfessorPanel({ mockMode }: { mockMode: boolean }) {
                   ) : null}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-1">
+                  {student.kind !== "influencer" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={busy || !token || !student.enabled || student.snapshotLocked}
+                      onClick={() => void fetchPredictions(student)}
+                    >
+                      Fetch predictions
+                    </Button>
+                  ) : null}
                   <Badge tone={student.snapshotLocked ? "positive" : student.hasSnapshot ? "warning" : "neutral"}>
                     {student.snapshotLocked ? "locked" : student.hasSnapshot ? "unlocked" : "missing"}
                   </Badge>
