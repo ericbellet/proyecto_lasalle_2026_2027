@@ -31,6 +31,17 @@ export interface StudentConfig {
  */
 export const STUDENTS: StudentConfig[] = [
   {
+    id: "tania-maseda",
+    name: "Tania Maseda",
+    handle: "tania-maseda",
+    api: {
+      baseUrl: "https://lasalle-investing-starter.onrender.com",
+      predictions: "/api/predictions",
+      health: "/api/health",
+    },
+    enabled: true,
+  },
+  {
     id: "oscar-mir-sala",
     name: "Òscar Mir Sala",
     handle: "oscar-mir-sala",
