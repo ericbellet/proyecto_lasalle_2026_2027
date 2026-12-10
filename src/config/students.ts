@@ -1,9 +1,9 @@
 /**
  * The class roster.
  *
- * In live mode the professor registers each student's predictions URL on
- * `/integrate` (stored in `students` + `student_integrations`). This file is
- * only a fallback when the database has no integrations yet.
+ * Source of truth for the course's student names and API URLs. These entries
+ * take precedence over older registrations in the database. The pull creates
+ * the database rows needed to store status, snapshots and results automatically.
  */
 
 export interface StudentConfig {
@@ -30,6 +30,26 @@ export interface StudentConfig {
  * student has deployed anything.
  */
 export const STUDENTS: StudentConfig[] = [
+  {
+    id: "oscar-mir-sala",
+    name: "Òscar Mir Sala",
+    handle: "oscar-mir-sala",
+    api: {
+      baseUrl: "https://lasalle-ra1-api-578339148607.europe-west1.run.app",
+      predictions: "/api/predictions",
+    },
+    enabled: true,
+  },
+  {
+    id: "umbert-anfruns",
+    name: "Umbert Anfruns",
+    handle: "umbert-anfruns",
+    api: {
+      baseUrl: "https://lasalle-investing-starter.vercel.app",
+      predictions: "/api/predictions",
+    },
+    enabled: true,
+  },
   {
     id: "eric-bellet",
     name: "Eric Bellet",
