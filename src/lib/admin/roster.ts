@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 
 import { INFLUENCERS, isInfluencer } from "@/config/influencers";
-import { STUDENTS, type StudentConfig } from "@/config/students";
+import { STUDENTS, studentConfig, type StudentConfig } from "@/config/students";
 import { db, schema } from "@/db";
 import { parsePredictionsUrl, RosterError } from "@/lib/admin/endpoint-url";
 import { env } from "@/lib/env";
@@ -66,16 +66,20 @@ export async function loadRoster(options?: { enabledOnly?: boolean }): Promise<S
       eq(schema.students.id, schema.studentIntegrations.studentId),
     );
 
-  if (rows.length === 0) {
-    const fallback = mergeInfluencers(STUDENTS);
-    return options?.enabledOnly === false ? fallback : fallback.filter((student) => student.enabled);
-  }
-
-  const mapped = mergeInfluencers(rows.map((row) => toConfig(row.student, row.integration)));
+  // Keep legacy participants and their history, but always use the names, URLs
+  // and enabled flags declared in the repository for configured students.
+  const configuredIds = new Set(STUDENTS.map((student) => student.id));
+  const legacy = rows
+    .filter((row) => !configuredIds.has(row.student.id))
+    .map((row) => toConfig(row.student, row.integration));
+  const mapped = mergeInfluencers([...STUDENTS, ...legacy]);
   return options?.enabledOnly === false ? mapped : mapped.filter((student) => student.enabled);
 }
 
 export async function findStudent(id: string): Promise<StudentConfig | undefined> {
+  const configured = studentConfig(id);
+  if (configured) return configured;
+
   if (!env.databaseUrl) {
     return mergeInfluencers(STUDENTS).find((student) => student.id === id);
   }
