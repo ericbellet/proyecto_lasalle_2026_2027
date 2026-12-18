@@ -15,7 +15,7 @@ const tickerSchema = z
   .min(1, "ticker is required")
   .max(10, "ticker must be at most 10 characters")
   .transform((value) => value.toUpperCase())
-  .pipe(z.string().regex(/^[A-Z][A-Z0-9.\-]*$/, "ticker must look like a stock symbol"));
+  .pipe(z.string().regex(/^[A-Z0-9][A-Z0-9.\-]*$/, "ticker must look like an instrument symbol"));
 
 export const predictionItemSchema = z.object({
   ticker: tickerSchema,

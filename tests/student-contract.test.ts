@@ -71,6 +71,23 @@ describe("validateStudentPayload", () => {
     }
   });
 
+  it("accepts international and fund symbols, including numeric prefixes", () => {
+    const result = validateStudentPayload({
+      ...valid,
+      predictions: [
+        { ticker: "0700.hk", horizon: "1W", rank: 1 },
+        { ticker: "san.mc", horizon: "1W", rank: 2 },
+        { ticker: "iwda.as", horizon: "1W", rank: 3 },
+      ],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.payload.predictions.map((item) => item.ticker)).toEqual(["0700.HK", "SAN.MC", "IWDA.AS"]);
+  });
+
+  it.each(["../data", "STOCK/USD", "<TICKER>", ".", "-", "TOO-LONG-SYMBOL"])("rejects malformed instrument symbols: %s", (ticker) => {
+    expect(validateStudentPayload({ ...valid, predictions: [{ ticker, horizon: "1W", rank: 1 }] }).ok).toBe(false);
+  });
+
   it("rejects the same ticker twice in one horizon", () => {
     const result = validateStudentPayload({
       ...valid,
