@@ -31,6 +31,28 @@ export interface StudentConfig {
  */
 export const STUDENTS: StudentConfig[] = [
   {
+    id: "oliver-palma-jumbo",
+    name: "Oliver Palma Jumbo",
+    handle: "oliver-palma-jumbo",
+    api: {
+      baseUrl: "https://lasalle-investing-oliver.onrender.com",
+      predictions: "/api/predictions",
+      health: "/api/health",
+    },
+    enabled: true,
+  },
+  {
+    id: "pedro-mazzoleni",
+    name: "Pedro Mazzoleni",
+    handle: "pedro-mazzoleni",
+    api: {
+      baseUrl: "https://lasalle-investing-starter-4clf.onrender.com",
+      predictions: "/api/predictions",
+      health: "/api/health",
+    },
+    enabled: true,
+  },
+  {
     id: "pol-garcia",
     name: "Pol Garcia",
     handle: "pol-garcia",
