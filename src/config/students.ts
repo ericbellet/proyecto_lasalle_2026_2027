@@ -31,6 +31,17 @@ export interface StudentConfig {
  */
 export const STUDENTS: StudentConfig[] = [
   {
+    id: "pol-garcia",
+    name: "Pol Garcia",
+    handle: "pol-garcia",
+    api: {
+      baseUrl: "https://lasalle-investing-starter-s7gs.onrender.com",
+      predictions: "/api/predictions",
+      health: "/api/health",
+    },
+    enabled: true,
+  },
+  {
     id: "mike-robert-guachamin-cardenas",
     name: "Mike Robert Guachamin Cardenas",
     handle: "mike-robert-guachamin-cardenas",
